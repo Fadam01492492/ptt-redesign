@@ -4,13 +4,13 @@
 <section class="hero">
   <h1>今天想聊什麼？</h1>
   <p>不用記指令、不用背看板英文名稱，從搜尋或熱門看板直接開始。</p>
-  <form action="{% url 'search' %}" method="get" class="hero-search">
+  <form action="{% url 'search' %}" method="get" class="hero-search" data-track="search_hero">
     <input type="search" name="q" placeholder="搜尋看板、文章、關鍵字…" aria-label="搜尋" autofocus>
     <button class="btn btn-primary">搜尋</button>
   </form>
   <div class="hot-keywords">
     <span>熱門搜尋</span>
-    {% for k in hot_keywords %}<a href="{% url 'search' %}?q={{ k|urlencode }}" class="chip">{{ k }}</a>{% endfor %}
+    {% for k in hot_keywords %}<a href="{% url 'search' %}?q={{ k|urlencode }}" class="chip" data-track="hot_keyword" data-track-target="{{ k }}">{{ k }}</a>{% endfor %}
   </div>
 </section>
 
@@ -21,7 +21,7 @@
   </div>
   <div class="board-grid">
     {% for b in hot_boards %}
-      <a href="{{ b.get_absolute_url }}" class="board-card">
+      <a href="{{ b.get_absolute_url }}" class="board-card" data-track="board_open" data-track-target="{{ b.name }}">
         <span class="chip chip-solid" style="--chip:{{ b.category.color }}">{{ b.category.name }}</span>
         <h3>{{ b.name }} <small>{{ b.zh_name }}</small></h3>
         <p>{{ b.description }}</p>
@@ -47,8 +47,8 @@
     <p>註冊後可以收藏看板，首頁會變成你的個人儀表板，還能推文與發文。</p>
   </div>
   <div class="guest-banner-actions">
-    <a href="{% url 'signup' %}" class="btn btn-primary">免費註冊</a>
-    <a href="{% url 'login' %}" class="btn btn-ghost">已有帳號，登入</a>
+    <a href="{% url 'signup' %}" class="btn btn-primary" data-track="auth_prompt" data-track-target="首頁註冊">免費註冊</a>
+    <a href="{% url 'login' %}" class="btn btn-ghost" data-track="auth_prompt" data-track-target="首頁登入">已有帳號，登入</a>
   </div>
 </section>
 {% endblock %}

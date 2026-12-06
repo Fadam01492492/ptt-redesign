@@ -276,6 +276,65 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft)
 
 .site-footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 
+/* ---------- 使用者回饋（Week 10）：按讚／倒讚、意見表單 ---------- */
+.feedback-bar { margin-top: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
+.feedback-bar.busy { opacity: .6; pointer-events: none; }
+.feedback-q { font-weight: 700; }
+.vote-group { display: flex; gap: 8px; }
+.vote-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 15px; cursor: pointer; transition: .15s; }
+.vote-btn b { font-size: 13px; color: var(--muted); font-weight: 700; }
+.vote-btn:hover { border-color: var(--push); }
+.vote-btn.on { background: #e8f6ee; border-color: var(--push); }
+.vote-btn.on b { color: var(--push); }
+.vote-down:hover { border-color: var(--boo); }
+.vote-down.on { background: #fdecec; border-color: var(--boo); }
+.vote-down.on b { color: var(--boo); }
+.feedback-write { margin-left: auto; }
+.feedback-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 39; writing-mode: vertical-rl; background: var(--brand); color: #fff; border: 0; border-radius: 10px 0 0 10px; padding: 14px 8px; font: inherit; font-size: 13px; letter-spacing: .1em; cursor: pointer; box-shadow: -2px 4px 14px rgba(34,48,122,.3); }
+.feedback-tab:hover { background: var(--brand-2); }
+.feedback-dialog { border: 0; border-radius: 18px; padding: 24px; width: min(460px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--text); }
+.feedback-dialog::backdrop { background: rgba(20, 24, 50, .45); }
+.fb-head { display: flex; justify-content: space-between; align-items: center; }
+.fb-head h2 { font-size: 20px; }
+.fb-close { background: none; border: 0; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); }
+.feedback-dialog .stack-form > p { margin: 4px 0 14px; }
+.feedback-dialog textarea { resize: vertical; }
+.rating { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
+.rating input { position: absolute; opacity: 0; pointer-events: none; }
+.rating label { font-size: 26px; color: #d5d8e4; cursor: pointer; line-height: 1; }
+.rating label:hover, .rating label:hover ~ label, .rating input:checked ~ label { color: #f0b400; }
+.rating input:focus-visible + label { outline: 2px solid var(--brand-2); border-radius: 4px; }
+.fb-done { text-align: center; padding: 10px 0; }
+.fb-done-icon { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: #e8f6ee; color: var(--push); display: grid; place-items: center; font-size: 28px; font-weight: 900; }
+.fb-done h2 { font-size: 20px; }
+.fb-done p { margin: 6px 0 16px; }
+
+/* ---------- 行為紀錄統計（Week 11） ---------- */
+.stats-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.stats-filter { align-items: center; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; }
+.kpi span { font-size: 13px; color: var(--muted); }
+.kpi strong { font-size: 28px; line-height: 1.3; }
+.kpi strong em { font-size: 14px; font-style: normal; color: var(--muted); font-weight: 500; }
+.kpi small { color: var(--muted); font-size: 12px; }
+.export-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 16px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.stats-logs { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.stat-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stat-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.stat-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.stat-table tr:last-child td { border-bottom: 0; }
+.stat-table code { font-size: 11px; }
+.stat-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.log-table td { font-size: 13px; }
+.nowrap { white-space: nowrap; }
+.bar { position: relative; min-width: 120px; height: 22px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--brand-2) 30%, white); border-radius: 6px; }
+.bar-alt i { background: color-mix(in srgb, var(--push) 28%, white); }
+.bar span { position: relative; padding-left: 8px; font-size: 13px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums; }
+.sub-title { font-size: 14px; margin: 16px 0 6px; }
+
 /* ---------- RWD（Bad UI 問題 6） ---------- */
 @media (max-width: 1080px) {
   .article-layout, .dash-grid { grid-template-columns: 1fr; }
@@ -288,7 +347,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft)
   .sidebar { position: fixed; left: 0; top: var(--topbar-h); z-index: 45; width: 270px; transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 24px rgba(0,0,0,.12); }
   body.nav-open .sidebar { transform: none; }
   body.nav-open .scrim { display: block; position: fixed; inset: var(--topbar-h) 0 0 0; background: rgba(0,0,0,.3); z-index: 44; }
-  .search-layout { grid-template-columns: 1fr; }
+  .search-layout, .stats-grid, .stats-logs { grid-template-columns: 1fr; }
   .filter-panel { position: static; }
   .main { padding: 16px 16px 40px; }
 }
@@ -304,5 +363,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft)
   .board-row { flex-wrap: wrap; }
   .board-row-stats { flex-direction: row; gap: 10px; }
   .fab { right: 16px; bottom: 80px; width: 54px; height: 54px; }
+  .feedback-write { margin-left: 0; }
+  .feedback-tab { padding: 10px 6px; font-size: 12px; }
   .comment-grid { grid-template-columns: 1fr; }
 }

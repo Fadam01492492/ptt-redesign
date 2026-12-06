@@ -12,12 +12,12 @@
   <div class="board-table">
     {% for f in favs %}
       <div class="board-row">
-        <a href="{{ f.board.get_absolute_url }}" class="board-row-main">
+        <a href="{{ f.board.get_absolute_url }}" class="board-row-main" data-track="board_open" data-track-target="{{ f.board.name }}">
           <span class="chip chip-solid" style="--chip:{{ f.board.category.color }}">{{ f.board.category.name }}</span>
           <div><strong>{{ f.board.name }}</strong> <span class="zh">{{ f.board.zh_name }}</span>
             <p class="muted small">收藏於 {{ f.created_at|date:"Y/m/d" }} · {{ f.post_n }} 篇文章</p></div>
         </a>
-        <form method="post" action="{% url 'toggle_favorite' f.board.name %}">{% csrf_token %}
+        <form method="post" action="{% url 'toggle_favorite' f.board.name %}" data-track="favorite_toggle" data-track-target="{{ f.board.name }}">{% csrf_token %}
           <input type="hidden" name="next" value="{{ request.path }}">
           <button class="btn btn-ghost btn-sm">移除</button>
         </form>
@@ -33,7 +33,7 @@
     <h2 class="section-title">最近瀏覽</h2>
     <div class="card">
       {% for h in recent %}
-        <a href="{{ h.post.get_absolute_url }}" class="recent-item">
+        <a href="{{ h.post.get_absolute_url }}" class="recent-item" data-track="post_open" data-track-target="{{ h.post.pk }}">
           <span class="board-tag">{{ h.post.board.name }}</span><span class="recent-title">{{ h.post.title }}</span>
           <small class="muted">{{ h.viewed_at|naturaltime }}</small>
         </a>
@@ -44,7 +44,7 @@
     <h2 class="section-title">我發表的文章</h2>
     <div class="card">
       {% for p in my_posts %}
-        <a href="{{ p.get_absolute_url }}" class="recent-item">
+        <a href="{{ p.get_absolute_url }}" class="recent-item" data-track="post_open" data-track-target="{{ p.pk }}">
           <span class="board-tag">{{ p.board.name }}</span><span class="recent-title">[{{ p.prefix }}] {{ p.title }}</span>
           <small class="stat-push">▲ {{ p.push_total }}</small>
         </a>

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="search-layout">
   <aside class="filter-panel card">
-    <form method="get" id="filterForm">
+    <form method="get" id="filterForm" data-track="search_filter">
       <h3 class="card-title">篩選條件</h3>
       <label class="field"><span>關鍵字</span><input type="search" name="q" value="{{ q }}" placeholder="例：面試、年終"></label>
 
@@ -37,7 +37,7 @@
       </fieldset>
 
       <button class="btn btn-primary btn-block">套用篩選</button>
-      <a href="{% url 'search' %}" class="btn btn-ghost btn-block btn-sm">清除全部</a>
+      <a href="{% url 'search' %}" class="btn btn-ghost btn-block btn-sm" data-track="search_clear">清除全部</a>
     </form>
   </aside>
 
@@ -47,7 +47,7 @@
     </div>
     {% if matched_boards %}
       <div class="matched-boards"><span class="muted small">相關看板</span>
-        {% for b in matched_boards %}<a href="{{ b.get_absolute_url }}" class="chip">{{ b.name }} {{ b.zh_name }}</a>{% endfor %}
+        {% for b in matched_boards %}<a href="{{ b.get_absolute_url }}" class="chip" data-track="board_open" data-track-target="{{ b.name }}">{{ b.name }} {{ b.zh_name }}</a>{% endfor %}
       </div>
     {% endif %}
     <div class="post-list">

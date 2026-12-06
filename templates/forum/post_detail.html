@@ -4,7 +4,7 @@
 {% block content %}
 <div class="article-layout">
   <div>
-    <a href="{{ post.board.get_absolute_url }}" class="back-link">‹ 返回 {{ post.board.name }} 文章列表</a>
+    <a href="{{ post.board.get_absolute_url }}" class="back-link" data-track="board_open" data-track-target="{{ post.board.name }}">‹ 返回 {{ post.board.name }} 文章列表</a>
 
     <article class="article card">
       <header class="article-head">
@@ -21,7 +21,7 @@
       <footer class="article-actions">
         <span class="stat-push">▲ 推 {{ post.push_total }}</span>
         <span class="stat-boo">▼ 噓 {{ post.boo_total }}</span>
-        <button class="btn btn-ghost btn-sm" data-copy="{{ request.build_absolute_uri }}">🔗 複製連結</button>
+        <button class="btn btn-ghost btn-sm" data-copy="{{ request.build_absolute_uri }}" data-track="copy_link" data-track-target="{{ post.pk }}">🔗 複製連結</button>
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'toggle_favorite' post.board.name %}">{% csrf_token %}
             <input type="hidden" name="next" value="{{ request.path }}">
@@ -51,13 +51,13 @@
 
     <div class="comment-box" id="commentBox">
       {% if user.is_authenticated %}
-        <form method="post" class="comment-form">{% csrf_token %}
+        <form method="post" class="comment-form" data-track="comment_submit" data-track-target="{{ post.pk }}">{% csrf_token %}
           {{ form.kind }}{{ form.content }}
           <button class="btn btn-primary">送出</button>
         </form>
         {% if form.errors %}<p class="error small">{{ form.content.errors|striptags }}</p>{% endif %}
       {% else %}
-        <div class="login-hint">想推文嗎？<a href="{% url 'login' %}?next={{ request.path }}">登入</a> 或 <a href="{% url 'signup' %}">註冊</a> 後就能參與討論。</div>
+        <div class="login-hint">想推文嗎？<a href="{% url 'login' %}?next={{ request.path }}" data-track="auth_prompt" data-track-target="推文登入">登入</a> 或 <a href="{% url 'signup' %}" data-track="auth_prompt" data-track-target="推文註冊">註冊</a> 後就能參與討論。</div>
       {% endif %}
     </div>
   </div>
@@ -67,14 +67,14 @@
       <h3 class="card-title">關於 {{ post.board.name }}</h3>
       <p><strong>{{ post.board.zh_name }}</strong></p>
       <p class="muted small">{{ post.board.description }}</p>
-      <a href="{{ post.board.get_absolute_url }}" class="btn btn-ghost btn-block btn-sm">進入看板</a>
+      <a href="{{ post.board.get_absolute_url }}" class="btn btn-ghost btn-block btn-sm" data-track="board_open" data-track-target="{{ post.board.name }}">進入看板</a>
     </section>
     <section class="card">
       <h3 class="card-title">同板最新文章</h3>
-      {% for r in related %}<a href="{{ r.get_absolute_url }}" class="recent-item"><span class="recent-title">[{{ r.prefix }}] {{ r.title }}</span></a>{% empty %}<p class="muted small">沒有其他文章</p>{% endfor %}
+      {% for r in related %}<a href="{{ r.get_absolute_url }}" class="recent-item" data-track="post_open" data-track-target="{{ r.pk }}"><span class="recent-title">[{{ r.prefix }}] {{ r.title }}</span></a>{% empty %}<p class="muted small">沒有其他文章</p>{% endfor %}
     </section>
   </aside>
 </div>
 {% endblock %}
 
-{% block fab %}<a href="#commentBox" class="fab" aria-label="推文">✎<span>推文</span></a>{% endblock %}
+{% block fab %}<a href="#commentBox" class="fab" aria-label="推文" data-track="comment_fab">✎<span>推文</span></a>{% endblock %}

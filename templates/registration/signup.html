@@ -4,7 +4,7 @@
 <div class="auth-card card">
   <h1>註冊會員</h1>
   <p class="muted small">只要帳號和密碼，30 秒完成註冊。</p>
-  <form method="post" class="stack-form">{% csrf_token %}
+  <form method="post" class="stack-form" data-track="signup_submit">{% csrf_token %}
     {% for field in form %}
       <label class="field"><span>{{ field.label }}</span>{{ field }}
         {% if field.errors %}<em class="error small">{{ field.errors|striptags }}</em>{% elif field.name == 'password1' %}<em class="muted small">至少 8 碼，不能全是數字，也不能太常見</em>{% endif %}

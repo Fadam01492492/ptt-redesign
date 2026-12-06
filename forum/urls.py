@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import api, stats, views
 
 urlpatterns = [
     path("", views.home, name="home"),
@@ -12,4 +12,10 @@ urlpatterns = [
     path("search/", views.search, name="search"),
     path("me/", views.my_favorites, name="my_favorites"),
     path("signup/", views.signup, name="signup"),
+    # Week 10、11：使用者回饋與行為紀錄
+    path("api/track/", api.track, name="api_track"),
+    path("api/reaction/", api.reaction, name="api_reaction"),
+    path("api/feedback/", api.feedback, name="api_feedback"),
+    path("stats/", stats.stats, name="stats"),
+    path("stats/export/<str:kind>.csv", stats.export_csv, name="stats_export"),
 ]

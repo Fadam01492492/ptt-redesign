@@ -129,3 +129,105 @@ class BrowseHistory(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.post.title}"
+
+
+# ===== Week 10、11：使用者回饋與行為紀錄 =====
+
+class PageView(models.Model):
+    """一次頁面瀏覽＋前景停留時間（id 由前端產生，停留時間會隨離開頁面時更新）"""
+    id = models.UUIDField("瀏覽 ID", primary_key=True)
+    visitor_id = models.CharField("訪客 ID", max_length=40, db_index=True)
+    session_id = models.CharField("工作階段 ID", max_length=40, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="page_views", verbose_name="會員")
+    path = models.CharField("網址路徑", max_length=255)
+    page_type = models.CharField("頁面類型", max_length=20, db_index=True)
+    referrer = models.CharField("來源頁", max_length=255, blank=True)
+    viewport_w = models.PositiveIntegerField("視窗寬度", null=True, blank=True)
+    dwell_ms = models.PositiveIntegerField("前景停留（毫秒）", default=0)
+    created_at = models.DateTimeField("進入時間", default=timezone.now, db_index=True)
+    updated_at = models.DateTimeField("最後更新", auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "頁面瀏覽／停留"
+        verbose_name_plural = "頁面瀏覽／停留"
+
+    def __str__(self):
+        return f"{self.path}（{self.dwell_ms / 1000:.1f} 秒）"
+
+    @property
+    def dwell_seconds(self):
+        return round(self.dwell_ms / 1000, 1)
+
+
+class UserEvent(models.Model):
+    """主要操作事件：搜尋、篩選、點文章、收藏、推文、發文…"""
+    event_type = models.CharField("事件類型", max_length=30, db_index=True)
+    visitor_id = models.CharField("訪客 ID", max_length=40, db_index=True)
+    session_id = models.CharField("工作階段 ID", max_length=40, blank=True)
+    page_view_id = models.UUIDField("所屬瀏覽 ID", null=True, blank=True, db_index=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="events", verbose_name="會員")
+    path = models.CharField("網址路徑", max_length=255)
+    page_type = models.CharField("頁面類型", max_length=20, db_index=True)
+    target = models.CharField("操作目標", max_length=120, blank=True)
+    detail = models.JSONField("細節", default=dict, blank=True)
+    created_at = models.DateTimeField("時間", default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "操作事件"
+        verbose_name_plural = "操作事件"
+
+    def __str__(self):
+        return f"{self.event_type} @ {self.path}"
+
+
+class Reaction(models.Model):
+    """按讚／倒讚：每位訪客對每個頁面一票，可改票或取消"""
+    VALUE_CHOICES = [("up", "👍 讚"), ("down", "👎 倒讚")]
+    visitor_id = models.CharField("訪客 ID", max_length=40)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="reactions", verbose_name="會員")
+    path = models.CharField("網址路徑", max_length=255)
+    page_type = models.CharField("頁面類型", max_length=20, db_index=True)
+    value = models.CharField("評價", max_length=4, choices=VALUE_CHOICES)
+    created_at = models.DateTimeField("建立時間", default=timezone.now)
+    updated_at = models.DateTimeField("最後更新", auto_now=True)
+
+    class Meta:
+        unique_together = ("visitor_id", "path")
+        ordering = ["-updated_at"]
+        verbose_name = "按讚／倒讚"
+        verbose_name_plural = "按讚／倒讚"
+
+    def __str__(self):
+        return f"{self.get_value_display()} {self.path}"
+
+
+class Feedback(models.Model):
+    """意見表單（文字回饋）"""
+    CATEGORY_CHOICES = [
+        ("ui", "介面設計"), ("feature", "功能建議"), ("bug", "錯誤回報"),
+        ("content", "內容／看板"), ("other", "其他"),
+    ]
+    RATING_CHOICES = [(i, f"{i} 分") for i in range(1, 6)]
+    visitor_id = models.CharField("訪客 ID", max_length=40, blank=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="feedbacks", verbose_name="會員")
+    path = models.CharField("填寫頁面", max_length=255, blank=True)
+    page_type = models.CharField("頁面類型", max_length=20, blank=True)
+    category = models.CharField("回饋類型", max_length=10, choices=CATEGORY_CHOICES, default="other")
+    rating = models.PositiveSmallIntegerField("整體滿意度", choices=RATING_CHOICES, null=True, blank=True)
+    message = models.TextField("意見內容", max_length=1000)
+    nickname = models.CharField("暱稱", max_length=30, blank=True)
+    created_at = models.DateTimeField("填寫時間", default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "意見回饋"
+        verbose_name_plural = "意見回饋"
+
+    def __str__(self):
+        return f"[{self.get_category_display()}] {self.message[:30]}"

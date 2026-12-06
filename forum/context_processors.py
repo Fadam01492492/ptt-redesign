@@ -18,3 +18,17 @@ def sidebar(request):
         "nav_hot_boards": hot_boards,
         "nav_favorites": favorites,
     }
+
+
+def feedback(request):
+    """頁尾「這個頁面有幫助嗎？👍 👎」需要的票數與自己的投票"""
+    from .api import reaction_summary
+    from .models import Feedback
+    from .tracking import clean_visitor
+
+    if request.path.startswith(("/admin/", "/api/", "/stats/")):
+        return {}
+    return {
+        "page_reaction": reaction_summary(request.path, clean_visitor(request.COOKIES.get("ptt_vid"))),
+        "feedback_categories": Feedback.CATEGORY_CHOICES,
+    }

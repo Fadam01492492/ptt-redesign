@@ -4,7 +4,7 @@
 <div class="form-page card">
   <h1>發表文章</h1>
   <p class="muted small">提示：在內文貼上圖片網址（.jpg / .png）或 YouTube 連結，文章會自動顯示圖片與影片預覽。</p>
-  <form method="post" class="stack-form">{% csrf_token %}
+  <form method="post" class="stack-form" data-track="post_submit">{% csrf_token %}
     {% for field in form %}
       <label class="field"><span>{{ field.label }}</span>{{ field }}
         {% if field.errors %}<em class="error small">{{ field.errors|striptags }}</em>{% endif %}

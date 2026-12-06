@@ -31,6 +31,58 @@
 ### 資料表（Neon PostgreSQL）
 
 `auth_user`（會員）、`Category`（看板分類）、`Board`（看板）、`Post`（文章）、`Comment`（推文）、`Favorite`（收藏看板）、`BrowseHistory`（瀏覽紀錄）
+作業二新增：`PageView`（頁面瀏覽／停留）、`UserEvent`（操作事件）、`Reaction`（讚／倒讚）、`Feedback`（意見回饋）
+
+---
+
+## 作業二：Week 10、11 使用者回饋與行為紀錄
+
+### Week 10：新增的功能
+
+| 功能 | 位置 | 說明 |
+|---|---|---|
+| 按讚／倒讚 | 每一頁底部「這個頁面好用嗎？👍 👎」 | 每位訪客對每個頁面一票。再按一次可以取消，按另一個可以改票。票數即時更新 |
+| 意見表單 | 頁底「✍ 寫下意見」按鈕，或畫面右側的「💬 意見回饋」浮動按鈕 | 欄位有回饋類型（介面設計、功能建議、錯誤回報、內容、其他）、1～5 星滿意度、意見內容、暱稱。不用登入也能填 |
+| 主要操作紀錄 | 全站 | HTML 上標了 `data-track` 的按鈕、連結和表單會自動記錄，事件清單見下表 |
+| 頁面前景停留時間 | 全站 | 只計算分頁在前景的時間，切到其他分頁或縮小視窗時會暫停（使用 `visibilitychange`）。離開頁面時用 `sendBeacon` 送出，換頁也不會遺失 |
+
+記錄的主要操作（`forum/tracking.py`）：
+
+| 類別 | 事件代碼 |
+|---|---|
+| 搜尋與篩選 | `search_global` 頂欄搜尋、`search_hero` 首頁搜尋、`hot_keyword` 熱門關鍵字、`search_filter` 搜尋頁篩選、`category_filter` 分類篩選、`board_filter` 找看板／排序、`board_tab` 最新／熱門切換、`board_search` 板內搜尋／前綴篩選、`filter_clear`／`search_clear` 清除篩選 |
+| 瀏覽 | `board_open` 進入看板、`post_open` 點開文章、`paginate` 翻頁、`nav_click` 側邊導覽、`link_click` 其他連結 |
+| 會員互動 | `favorite_toggle` 收藏、`comment_submit` 推文、`comment_fab` 推文按鈕、`post_new_click` 發文按鈕、`post_submit` 送出文章、`copy_link` 複製連結、`auth_prompt` 登入／註冊入口、`login_submit`、`signup_submit`、`logout` |
+| 回饋 | `feedback_open` 打開意見表單、`feedback_vote` 按讚／倒讚、`feedback_submit` 送出意見 |
+
+> 隱私：只記錄搜尋關鍵字和篩選條件這類欄位。不記錄密碼、推文內容和文章內文，推文和文章只記字數。訪客用隨機產生的 ID 區分，不需要登入。
+
+### Week 11：事件上傳 API 與 Neon 資料表
+
+| API | 用途 |
+|---|---|
+| `POST /api/track/` | 批次上傳頁面瀏覽、停留時間和操作事件。採同源檢查，別的網站送來的請求會被擋掉 |
+| `POST /api/reaction/` | 按讚／倒讚，有 CSRF 保護 |
+| `POST /api/feedback/` | 意見表單，有 CSRF 保護 |
+
+新增的 Neon 資料表：`forum_pageview`（頁面瀏覽與前景停留毫秒數）、`forum_userevent`（操作事件）、`forum_reaction`（讚／倒讚）、`forum_feedback`（文字回饋）。部署時 `build.sh` 會自動 migrate 建好這些表。
+
+### 如何確認資料可以讀回（報告可截圖）
+
+1. 用對外網址操作網站：搜尋、篩選、點文章、按讚、填意見。
+2. 用管理員登入後，打開 **`/stats/`（行為紀錄統計）**，可以看到：
+   - 各頁面操作次數
+   - 各功能使用次數
+   - 各頁面平均停留時間，含中位數
+   - 回饋統計
+   - 最新的點擊和停留紀錄
+3. 也可以到 `/admin/` 的「操作事件」「頁面瀏覽／停留」「按讚／倒讚」「意見回饋」查看。
+4. 還可以到 Neon 的 **Tables** 頁面直接看 `forum_userevent`、`forum_pageview` 等表，或在 SQL Editor 執行：
+   ```sql
+   SELECT page_type, COUNT(*) AS views, ROUND(AVG(dwell_ms) / 1000.0, 1) AS avg_seconds
+   FROM forum_pageview WHERE dwell_ms > 0 GROUP BY page_type ORDER BY views DESC;
+   ```
+5. `/stats/` 頁面上有 CSV 匯出按鈕（操作事件、頁面瀏覽、讚／倒讚、文字回饋），可以用 Excel 開啟，Week 13 做統計圖表時使用。
 
 ---
 
@@ -151,12 +203,17 @@ ptt_redesign/
 ├─ forum/
 │  ├─ models.py            資料表
 │  ├─ views.py             各頁面邏輯（搜尋篩選、登入前後差異）
+│  ├─ tracking.py          行為紀錄：頁面分類、事件白名單
+│  ├─ api.py               事件上傳、讚／倒讚、意見表單 API
+│  ├─ stats.py             /stats/ 統計頁與 CSV 匯出
+│  ├─ tests.py             API 與統計頁測試
 │  ├─ admin.py             Django 後台設定
 │  ├─ templatetags/        圖片／YouTube 自動嵌入、關鍵字標示
 │  └─ management/commands/seed_data.py   示範資料
 ├─ templates/              HTML 頁面
 ├─ static/css/style.css    樣式（RWD）
-├─ static/js/main.js       互動（收藏不換頁、手機選單、密碼顯示）
+├─ static/js/main.js       互動（收藏不換頁、手機選單、密碼顯示、讚／倒讚、意見表單）
+├─ static/js/track.js      行為紀錄（頁面瀏覽、前景停留時間、主要操作）
 ├─ build.sh                Render 建置指令
 └─ requirements.txt
 ```

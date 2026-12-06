@@ -77,3 +77,17 @@ def qs(context, **kwargs):
     if "page" not in kwargs:
         params.pop("page", None)
     return "?" + params.urlencode()
+
+
+@register.filter
+def get_item(mapping, key):
+    """統計頁：用事件代碼查中文名稱"""
+    return mapping.get(key, "") if hasattr(mapping, "get") else ""
+
+
+@register.filter
+def format_detail(detail):
+    """統計頁：把事件細節 {"q": "面試", "sort": "hot"} 顯示成 q=面試 · sort=hot"""
+    if not isinstance(detail, dict):
+        return ""
+    return " · ".join(f"{k}={v}" for k, v in detail.items())

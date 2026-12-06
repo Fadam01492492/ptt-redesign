@@ -7,7 +7,7 @@
     <h1>個人儀表板</h1>
     <p class="muted">歡迎回來，{{ user.username }}！</p>
   </div>
-  <a href="{% url 'post_create' %}" class="btn btn-primary">＋ 發表新文章</a>
+  <a href="{% url 'post_create' %}" class="btn btn-primary" data-track="post_new_click" data-track-target="儀表板發文">＋ 發表新文章</a>
 </section>
 
 <section class="section">
@@ -15,7 +15,7 @@
   {% if nav_favorites %}
     <div class="quick-boards">
       {% for b in nav_favorites %}
-        <a href="{{ b.get_absolute_url }}" class="quick-board"><strong>{{ b.name }}</strong><small>{{ b.zh_name }}</small></a>
+        <a href="{{ b.get_absolute_url }}" class="quick-board" data-track="board_open" data-track-target="{{ b.name }}"><strong>{{ b.name }}</strong><small>{{ b.zh_name }}</small></a>
       {% endfor %}
       <a href="{% url 'my_favorites' %}" class="quick-board quick-manage"><strong>管理收藏</strong><small>新增 / 移除</small></a>
     </div>
@@ -37,7 +37,7 @@
     <section class="card">
       <h3 class="card-title">最近瀏覽</h3>
       {% for h in recent %}
-        <a href="{{ h.post.get_absolute_url }}" class="recent-item">
+        <a href="{{ h.post.get_absolute_url }}" class="recent-item" data-track="post_open" data-track-target="{{ h.post.pk }}">
           <span class="board-tag">{{ h.post.board.name }}</span>
           <span class="recent-title">{{ h.post.title }}</span>
           <small class="muted">{{ h.viewed_at|naturaltime }}</small>
@@ -47,7 +47,7 @@
     <section class="card">
       <h3 class="card-title">熱門推薦</h3>
       {% for post in hot_posts|slice:":5" %}
-        <a href="{{ post.get_absolute_url }}" class="recent-item">
+        <a href="{{ post.get_absolute_url }}" class="recent-item" data-track="post_open" data-track-target="{{ post.pk }}">
           <span class="board-tag">{{ post.board.name }}</span>
           <span class="recent-title">{{ post.title }}</span>
           <small class="stat-push">▲ {{ post.push_total }}</small>

@@ -48,11 +48,81 @@
         const label = b.textContent.includes("看板") ? "收藏看板" : "收藏";
         b.classList.toggle("on", data.favorited);
         b.textContent = data.favorited ? `★ 已${label}` : `☆ ${label}`;
+        window.pttTrack("favorite_toggle", { target: data.board, detail: { on: data.favorited } });
       } catch {
         form.submit(); // 失敗時退回一般表單送出
       }
     });
   });
+
+  // 下拉選單改變就送出（用 requestSubmit 才會觸發 submit 事件，行為紀錄才記得到）
+  document.querySelectorAll("[data-autosubmit]").forEach((el) => {
+    el.addEventListener("change", () => (el.form.requestSubmit ? el.form.requestSubmit() : el.form.submit()));
+  });
+
+  // ---------- 使用者回饋：按讚／倒讚 ----------
+  const token = document.querySelector('meta[name="csrf-token"]')?.content || csrf;
+  const postJSON = (url, data) => fetch(url, {
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": token },
+    body: JSON.stringify({ ...window.pttTrackContext(), path: location.pathname, ...data }),
+  }).then(async (res) => {
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || "送出失敗，請稍後再試");
+    return json;
+  });
+
+  const voteBox = document.querySelector("[data-reaction]");
+  if (voteBox) {
+    const render = (d) => {
+      voteBox.querySelectorAll("[data-vote]").forEach((b) => {
+        const v = b.dataset.vote;
+        b.classList.toggle("on", d.mine === v);
+        b.setAttribute("aria-pressed", d.mine === v ? "true" : "false");
+        b.querySelector("b").textContent = d[v];
+      });
+      const msg = voteBox.querySelector("[data-vote-msg]");
+      if (msg) msg.textContent = d.mine === "up" ? "謝謝你的讚！" : d.mine === "down" ? "哪裡不好用？歡迎寫下意見 →" : "";
+    };
+    voteBox.querySelectorAll("[data-vote]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        voteBox.classList.add("busy");
+        try { render(await postJSON("/api/reaction/", { value: b.dataset.vote })); }
+        catch (err) { alert(err.message); }
+        finally { voteBox.classList.remove("busy"); }
+      });
+    });
+  }
+
+  // ---------- 使用者回饋：意見表單 ----------
+  const dialog = document.getElementById("feedbackDialog");
+  if (dialog) {
+    const form = dialog.querySelector("form");
+    const status = dialog.querySelector("[data-fb-status]");
+    document.querySelectorAll("[data-open-feedback]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      form.hidden = false; status.hidden = true;
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+      form.querySelector("textarea").focus();
+    }));
+    dialog.querySelectorAll("[data-close-feedback]").forEach((b) => b.addEventListener("click", () => dialog.close ? dialog.close() : dialog.removeAttribute("open")));
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // 點背景關閉
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button[type=submit]");
+      const data = Object.fromEntries(new FormData(form));
+      delete data.csrfmiddlewaretoken;
+      btn.disabled = true; btn.textContent = "送出中…";
+      try {
+        await postJSON("/api/feedback/", data);
+        form.reset(); form.hidden = true; status.hidden = false;
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "送出意見";
+      }
+    });
+  }
 
   // 推文字數提示
   const ci = document.querySelector(".comment-form input[name=content]");
