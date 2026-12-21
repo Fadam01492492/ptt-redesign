@@ -1,8 +1,33 @@
+from pathlib import Path
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils import timezone
+
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
+MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def validate_jpg_png_image(file):
+    """驗證本機上傳圖片：僅支援 .jpg / .jpeg / .png，且檔案大小不超過 5 MB"""
+    ext = Path(getattr(file, "name", "")).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise ValidationError("僅支援上傳 JPG 或 PNG 格式的圖片（.jpg / .jpeg / .png）。")
+    if file.size > MAX_IMAGE_SIZE_BYTES:
+        raise ValidationError("圖片檔案大小不可超過 5 MB。")
+    pos = file.tell()
+    try:
+        file.seek(0)
+        header = file.read(8)
+    finally:
+        file.seek(pos)
+    is_jpeg = header.startswith(b"\xff\xd8\xff")
+    is_png = header.startswith(b"\x89PNG\r\n\x1a\n")
+    if not (is_jpeg or is_png):
+        raise ValidationError("檔案內容不是有效的 JPG 或 PNG 圖片。")
 
 
 class Category(models.Model):
@@ -63,6 +88,14 @@ class Post(models.Model):
     prefix = models.CharField("分類前綴", max_length=4, choices=PREFIX_CHOICES, default="討論")
     title = models.CharField("標題", max_length=80)
     content = models.TextField("內文", help_text="貼上圖片網址或 YouTube 連結會自動顯示預覽")
+    image = models.FileField(
+        "上傳圖片（JPG／PNG）",
+        upload_to="posts/%Y/%m/",
+        blank=True,
+        null=True,
+        validators=[validate_jpg_png_image],
+        help_text="支援本機上傳 .jpg / .jpeg / .png（上限 5 MB）",
+    )
     image_url = models.URLField("封面圖片網址", blank=True)
     views = models.PositiveIntegerField("瀏覽數", default=0)
     created_at = models.DateTimeField("發文時間", default=timezone.now)
@@ -80,6 +113,10 @@ class Post(models.Model):
     def get_absolute_url(self):
         return reverse("post_detail", args=[self.pk])
 
+    @property
+    def cover_src(self):
+        return self.image.url if self.image else self.image_url
+
 
 class Comment(models.Model):
     """推文：推 / 噓 / →"""
@@ -87,7 +124,14 @@ class Comment(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments", verbose_name="文章")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments", verbose_name="推文者")
     kind = models.CharField("類型", max_length=5, choices=KIND_CHOICES, default="push")
-    content = models.CharField("推文內容", max_length=100)
+    content = models.CharField("推文內容", max_length=100, blank=True)
+    image = models.FileField(
+        "附圖（JPG／PNG）",
+        upload_to="comments/%Y/%m/",
+        blank=True,
+        null=True,
+        validators=[validate_jpg_png_image],
+    )
     created_at = models.DateTimeField("推文時間", default=timezone.now)
 
     class Meta:
