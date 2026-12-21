@@ -86,6 +86,22 @@
 
 ---
 
+## 作業三：本機圖片上傳功能（JPG／PNG）
+
+在「發表文章」與「推文介面」新增從本機選擇圖片檔案上傳的功能，讓使用者不用先找外部圖床也能直接附圖分享。
+
+| 項目 | 說明 |
+|---|---|
+| 支援介面 | 發表文章（`/post/new/`）與文章推文區（`/post/<id>/`） |
+| 支援格式與大小 | 目前僅支援 `.jpg`、`.jpeg`、`.png`，單張上限 **5 MB**（後端會同時檢查副檔名與檔案標頭 magic bytes，避免非圖片檔偽裝） |
+| 發文附圖 | 表單支援 `multipart/form-data` 上傳本機圖片（`Post.image`），若未上傳也可改填外部封面網址（`image_url`）；看板／搜尋列表縮圖會優先顯示上傳圖片 |
+| 推文附圖 | 推文區新增「📷 附圖」按鈕並顯示已選檔名（`Comment.image`），可文字＋圖片一起送出，或僅送出圖片（但文字與圖片不可同時為空） |
+| 媒體檔案路徑 | 圖片儲存於 `MEDIA_ROOT`（`media/posts/YYYY/MM/`、`media/comments/YYYY/MM/`），透過 `/media/` 路由提供存取 |
+
+> 注意：若部署於 Render Free 方案，本機檔案系統在重新部署或休眠喚醒後可能會重置；本機開發與短期 Demo 可直接使用。
+
+---
+
 ## 二、部署步驟（約 30 分鐘）
 
 ### Step 1：建立 Neon 資料庫
@@ -199,21 +215,24 @@ python manage.py runserver
 
 ```
 ptt_redesign/
-├─ config/settings.py      設定（Neon、Render、靜態檔）
+├─ config/settings.py      設定（Neon、Render、靜態檔與媒體上傳路徑）
+├─ config/urls.py          路由設定（含 /media/ 上傳圖片存取）
 ├─ forum/
-│  ├─ models.py            資料表
-│  ├─ views.py             各頁面邏輯（搜尋篩選、登入前後差異）
+│  ├─ models.py            資料表（含作業三 Post／Comment 本機圖片欄位與格式驗證）
+│  ├─ forms.py             表單與上傳驗證（PostForm、CommentForm）
+│  ├─ views.py             各頁面邏輯（搜尋篩選、登入前後差異、圖片上傳）
 │  ├─ tracking.py          行為紀錄：頁面分類、事件白名單
 │  ├─ api.py               事件上傳、讚／倒讚、意見表單 API
 │  ├─ stats.py             /stats/ 統計頁與 CSV 匯出
-│  ├─ tests.py             API 與統計頁測試
+│  ├─ tests.py             API、統計頁與圖片上傳測試
 │  ├─ admin.py             Django 後台設定
 │  ├─ templatetags/        圖片／YouTube 自動嵌入、關鍵字標示
 │  └─ management/commands/seed_data.py   示範資料
 ├─ templates/              HTML 頁面
 ├─ static/css/style.css    樣式（RWD）
-├─ static/js/main.js       互動（收藏不換頁、手機選單、密碼顯示、讚／倒讚、意見表單）
+├─ static/js/main.js       互動（收藏不換頁、手機選單、密碼顯示、讚／倒讚、意見表單、推文附圖檔名提示）
 ├─ static/js/track.js      行為紀錄（頁面瀏覽、前景停留時間、主要操作）
+├─ media/                  本機上傳圖片儲存目錄（已加入 .gitignore）
 ├─ build.sh                Render 建置指令
 └─ requirements.txt
 ```
