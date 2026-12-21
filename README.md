@@ -173,6 +173,26 @@ git push -u origin main
 
 回到 Neon，點左邊的 **Tables**。看得到 `forum_post`、`forum_board`、`auth_user` 等資料表而且裡面有資料，就代表前台和後台用的是同一個 Neon 資料庫。報告可以截這個畫面。
 
+### 後續更新程式碼如何重新部署
+
+每次修改程式碼（例如新增作業三的圖片上傳功能）後，只需要把更新推上 GitHub 並讓 Render 重新建置即可，**不需要重新建立 Neon 或環境變數**：
+
+1. **將更新後的程式碼上傳到 GitHub**
+   - **用 git 指令（建議）**：確認目前在專案內層資料夾（看得到 `manage.py` 的那一層），執行：
+     ```bash
+     git status
+     git add .
+     git commit -m "新增作業三：本機 JPG/PNG 圖片上傳"
+     git push origin main
+     ```
+   - **用 GitHub 網頁上傳**：進入原本的 GitHub repo，點 **Add file → Upload files**，把有修改或新增的檔案／資料夾（包含 `forum/migrations/0003_post_comment_image.py`）拖進去後按 **Commit changes**。
+2. **觸發 Render 重新部署**
+   - Render 預設會在 `main` 分支收到新 commit 時**自動部署（Auto-Deploy）**。
+   - 如果沒有自動開始，請登入 Render → 點進你的 Web Service → 右上角按 **Manual Deploy → Deploy latest commit**。
+3. **等待建置並確認結果**
+   - `build.sh` 會自動執行 `pip install -r requirements.txt`、`collectstatic` 與 `python manage.py migrate`（新欄位與 migration 會自動套用到 Neon，既有資料與示範資料不會被覆蓋）。
+   - 等 Deploy Log 出現 `Your service is live` 後，打開網站測試「發表文章」與「推文附圖」功能即可。
+
 ---
 
 ## 三、測試帳號（寫進報告給老師）
