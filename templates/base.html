@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}批踢踢 Redesign{% endblock %}</title>
+  <script>
+    (() => {
+      try {
+        const t = localStorage.getItem("ptt_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        const f = localStorage.getItem("ptt_font_size") || "md";
+        document.documentElement.dataset.theme = t === "dark" ? "dark" : "light";
+        document.documentElement.dataset.font = ["sm", "md", "lg"].includes(f) ? f : "md";
+      } catch {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
@@ -18,6 +28,14 @@
     <input type="search" name="q" value="{{ q|default:'' }}" placeholder="搜尋看板、文章或作者…" aria-label="全站搜尋">
   </form>
   <nav class="top-actions">
+    <div class="pref-controls" role="group" aria-label="顯示設定">
+      <div class="font-size-group" role="group" aria-label="字級調整">
+        <button type="button" class="pref-btn" data-font-btn="sm" data-track="font_size_change" data-track-target="sm" title="小字體">A-</button>
+        <button type="button" class="pref-btn" data-font-btn="md" data-track="font_size_change" data-track-target="md" title="標準字體">A</button>
+        <button type="button" class="pref-btn" data-font-btn="lg" data-track="font_size_change" data-track-target="lg" title="大字體">A+</button>
+      </div>
+      <button type="button" class="pref-btn theme-btn" id="themeToggle" data-track="theme_toggle" title="切換深色／淺色模式" aria-label="切換深色／淺色模式">🌙</button>
+    </div>
     {% if user.is_authenticated %}
       <a href="{% url 'post_create' %}" class="btn btn-primary btn-sm hide-sm" data-track="post_new_click" data-track-target="頂欄發文">＋ 發文</a>
       <details class="user-menu">

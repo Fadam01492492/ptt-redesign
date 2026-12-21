@@ -86,7 +86,7 @@
 
 ---
 
-## 作業三：本機圖片上傳與編輯文章功能
+## 作業三：本機圖片上傳、編輯文章與顯示偏好功能
 
 ### 1. 本機圖片上傳（JPG／PNG）
 
@@ -110,6 +110,14 @@
 | 可修改欄位 | 標題（`title`）、內文（`content`）、封面圖片（`image` 本機上傳／清除，或 `image_url` 外部網址） |
 | 權限保護 | 需登入且必須為文章作者本人（`post.author == request.user`），未登入會導向登入頁，非作者存取回傳 `403 Forbidden` |
 | 行為紀錄 | 新增 `post_edit` 頁面類型與 `post_edit_click`、`post_edit_submit` 事件追蹤 |
+
+### 3. 深淺模式切換與字級調整
+
+| 項目 | 說明 |
+|---|---|
+| 入口位置 | 全站頂欄右側（`base.html`），提供字級切換組（`A-` 小／`A` 標準／`A+` 大）與深淺模式按鈕（`🌙`／`☀️`） |
+| 偏好記憶 | 透過 `localStorage`（`ptt_theme`、`ptt_font_size`）跨頁記住設定；未手動設定深淺模式時會自動依系統 `prefers-color-scheme` 套用，並在頁面載入前預先套用避免閃爍 |
+| 行為紀錄 | 新增 `theme_toggle`、`font_size_change` 事件追蹤 |
 
 ---
 

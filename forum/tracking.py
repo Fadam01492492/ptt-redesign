@@ -60,6 +60,8 @@ EVENT_LABELS = {
     "post_submit": "送出文章",
     "post_edit_click": "點編輯文章按鈕",
     "post_edit_submit": "送出編輯文章",
+    "theme_toggle": "切換深淺模式",
+    "font_size_change": "調整字級大小",
     "copy_link": "複製文章連結",
     "auth_prompt": "點登入／註冊入口",
     "login_submit": "送出登入",

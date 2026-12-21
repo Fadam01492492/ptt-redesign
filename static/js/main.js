@@ -197,4 +197,43 @@
       sync();
     });
   });
+
+  // 深淺模式切換與字級調整（儲存於 localStorage）
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeToggle");
+  const syncThemeBtn = () => {
+    if (!themeBtn) return;
+    const isDark = root.dataset.theme === "dark";
+    themeBtn.textContent = isDark ? "☀️" : "🌙";
+    themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    themeBtn.title = isDark ? "切換為淺色模式" : "切換為深色模式";
+  };
+  if (themeBtn) {
+    syncThemeBtn();
+    themeBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("ptt_theme", next); } catch {}
+      syncThemeBtn();
+    });
+  }
+
+  const fontBtns = document.querySelectorAll("[data-font-btn]");
+  const syncFontBtns = () => {
+    const current = root.dataset.font || "md";
+    fontBtns.forEach((b) => {
+      const active = b.dataset.fontBtn === current;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  };
+  if (fontBtns.length) {
+    syncFontBtns();
+    fontBtns.forEach((b) => b.addEventListener("click", () => {
+      const size = b.dataset.fontBtn;
+      root.dataset.font = size;
+      try { localStorage.setItem("ptt_font_size", size); } catch {}
+      syncFontBtns();
+    }));
+  }
 })();
