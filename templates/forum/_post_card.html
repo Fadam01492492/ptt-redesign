@@ -15,5 +15,5 @@
       <span title="瀏覽數">👁 {{ post.views|intcomma }}</span>
     </div>
   </div>
-  {% if post.image_url %}<a href="{{ post.get_absolute_url }}" class="post-thumb" data-track="post_open" data-track-target="{{ post.pk }}"><img src="{{ post.image_url }}" alt="" loading="lazy"></a>{% endif %}
+  {% if post.cover_src %}<a href="{{ post.get_absolute_url }}" class="post-thumb" data-track="post_open" data-track-target="{{ post.pk }}"><img src="{{ post.cover_src }}" alt="" loading="lazy"></a>{% endif %}
 </article>

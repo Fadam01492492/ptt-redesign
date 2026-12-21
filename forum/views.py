@@ -108,7 +108,7 @@ def post_detail(request, pk):
         if not request.user.is_authenticated:
             messages.info(request, "登入後才能推文喔！")
             return redirect(f"/accounts/login/?next={post.get_absolute_url()}")
-        form = CommentForm(request.POST)
+        form = CommentForm(request.POST, request.FILES)
         if form.is_valid():
             c = form.save(commit=False)
             c.post, c.author = post, request.user
@@ -192,13 +192,16 @@ def post_create(request):
     initial = {}
     if request.GET.get("board"):
         initial["board"] = Board.objects.filter(name=request.GET["board"]).first()
-    form = PostForm(request.POST or None, initial=initial)
-    if request.method == "POST" and form.is_valid():
-        post = form.save(commit=False)
-        post.author = request.user
-        post.save()
-        messages.success(request, "發文成功！")
-        return redirect(post.get_absolute_url())
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES, initial=initial)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            messages.success(request, "發文成功！")
+            return redirect(post.get_absolute_url())
+    else:
+        form = PostForm(initial=initial)
     return render(request, "forum/post_form.html", {"form": form, "crumbs": [HOME, ("發表文章", None)]})
 
 

@@ -3,10 +3,11 @@
 {% block content %}
 <div class="form-page card">
   <h1>發表文章</h1>
-  <p class="muted small">提示：在內文貼上圖片網址（.jpg / .png）或 YouTube 連結，文章會自動顯示圖片與影片預覽。</p>
-  <form method="post" class="stack-form" data-track="post_submit">{% csrf_token %}
+  <p class="muted small">提示：可從本機上傳圖片（支援 .jpg / .jpeg / .png，上限 5 MB），或在內文貼上圖片網址／YouTube 連結自動顯示預覽。</p>
+  <form method="post" enctype="multipart/form-data" class="stack-form" data-track="post_submit">{% csrf_token %}
     {% for field in form %}
       <label class="field"><span>{{ field.label }}</span>{{ field }}
+        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
         {% if field.errors %}<em class="error small">{{ field.errors|striptags }}</em>{% endif %}
       </label>
     {% endfor %}

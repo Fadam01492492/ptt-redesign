@@ -1,10 +1,12 @@
 import json
+import tempfile
 import uuid
 
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
 
-from .models import Feedback, PageView, Reaction, UserEvent
+from .models import Board, Category, Comment, Feedback, PageView, Post, Reaction, UserEvent
 
 VID = "11111111-2222-4333-8444-555555555555"
 
@@ -122,3 +124,54 @@ class StatsTests(TestCase):
         self.assertEqual(csv_resp.status_code, 200)
         self.assertIn("search_hero", csv_resp.content.decode("utf-8-sig"))
         self.assertEqual(self.client.get("/stats/export/nope.csv").status_code, 404)
+
+
+class ImageUploadTests(TestCase):
+    FAKE_JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 16
+    FAKE_PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+
+    def setUp(self):
+        self.user = User.objects.create_user("tester", "t@example.com", "pw-123456")
+        self.client.login(username="tester", password="pw-123456")
+        cat = Category.objects.create(name="科技", slug="tech")
+        self.board = Board.objects.create(name="Tech_Job", zh_name="科技工作", category=cat)
+
+    def test_post_and_comment_image_upload(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                jpg = SimpleUploadedFile("photo.jpg", self.FAKE_JPG, content_type="image/jpeg")
+                r = self.client.post("/post/new/", {
+                    "board": self.board.pk, "prefix": "分享", "title": "附圖測試", "content": "測試內文", "image": jpg,
+                })
+                self.assertEqual(r.status_code, 302)
+                post = Post.objects.get(title="附圖測試")
+                self.assertTrue(post.image.name.endswith(".jpg"))
+
+                # 推文僅附圖不填文字也可送出
+                png = SimpleUploadedFile("reply.png", self.FAKE_PNG, content_type="image/png")
+                r = self.client.post(post.get_absolute_url(), {"kind": "push", "content": "", "image": png})
+                self.assertEqual(r.status_code, 302)
+                comment = Comment.objects.get(post=post)
+                self.assertTrue(comment.image.name.endswith(".png"))
+
+                # 推文內容與附圖皆空會被擋下
+                r = self.client.post(post.get_absolute_url(), {"kind": "push", "content": "   "})
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual(Comment.objects.filter(post=post).count(), 1)
+
+    def test_reject_invalid_image_format(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                bad_ext = SimpleUploadedFile("anim.gif", b"GIF89a", content_type="image/gif")
+                r = self.client.post("/post/new/", {
+                    "board": self.board.pk, "prefix": "討論", "title": "不支援格式", "content": "測試", "image": bad_ext,
+                })
+                self.assertEqual(r.status_code, 200)
+                self.assertFalse(Post.objects.filter(title="不支援格式").exists())
+
+                spoofed = SimpleUploadedFile("fake.jpg", b"not-a-real-jpg", content_type="image/jpeg")
+                r = self.client.post("/post/new/", {
+                    "board": self.board.pk, "prefix": "討論", "title": "假JPG", "content": "測試", "image": spoofed,
+                })
+                self.assertEqual(r.status_code, 200)
+                self.assertFalse(Post.objects.filter(title="假JPG").exists())

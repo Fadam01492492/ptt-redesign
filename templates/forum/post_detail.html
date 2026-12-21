@@ -16,6 +16,7 @@
           <span class="muted">· {{ post.created_at|date:"Y/m/d H:i" }} · 看板 <a href="{{ post.board.get_absolute_url }}">{{ post.board.name }}</a> · 👁 {{ post.views|add:1|intcomma }}</span>
         </div>
       </header>
+      {% if post.image %}<img src="{{ post.image.url }}" alt="文章附圖" class="article-cover">{% endif %}
       {% if post.image_url %}<img src="{{ post.image_url }}" alt="" class="article-cover">{% endif %}
       <div class="article-body">{{ post.content|render_content }}</div>
       <footer class="article-actions">
@@ -41,7 +42,8 @@
               <strong>{{ c.author.username }}</strong>
               <time class="muted">{{ c.created_at|date:"m/d H:i" }}</time>
             </div>
-            <p>{{ c.content }}</p>
+            {% if c.content %}<p>{{ c.content }}</p>{% endif %}
+            {% if c.image %}<a href="{{ c.image.url }}" target="_blank" rel="noopener"><img src="{{ c.image.url }}" alt="推文附圖" class="comment-img" loading="lazy"></a>{% endif %}
           </div>
         {% empty %}
           <p class="muted">還沒有人推文，來搶頭香吧！</p>
@@ -51,11 +53,21 @@
 
     <div class="comment-box" id="commentBox">
       {% if user.is_authenticated %}
-        <form method="post" class="comment-form" data-track="comment_submit" data-track-target="{{ post.pk }}">{% csrf_token %}
+        <form method="post" enctype="multipart/form-data" class="comment-form" data-track="comment_submit" data-track-target="{{ post.pk }}">{% csrf_token %}
           {{ form.kind }}{{ form.content }}
+          <label class="btn btn-ghost btn-sm comment-upload-btn" title="上傳 JPG／PNG 圖片（上限 5 MB）">
+            📷 附圖{{ form.image }}
+          </label>
           <button class="btn btn-primary">送出</button>
+          <span class="comment-file-name muted small" id="commentFileName"></span>
         </form>
-        {% if form.errors %}<p class="error small">{{ form.content.errors|striptags }}</p>{% endif %}
+        {% if form.errors %}
+          <p class="error small">
+            {{ form.non_field_errors|striptags }}
+            {{ form.content.errors|striptags }}
+            {{ form.image.errors|striptags }}
+          </p>
+        {% endif %}
       {% else %}
         <div class="login-hint">想推文嗎？<a href="{% url 'login' %}?next={{ request.path }}" data-track="auth_prompt" data-track-target="推文登入">登入</a> 或 <a href="{% url 'signup' %}" data-track="auth_prompt" data-track-target="推文註冊">註冊</a> 後就能參與討論。</div>
       {% endif %}

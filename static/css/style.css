@@ -217,11 +217,15 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft)
 .comment-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .comment-head time { margin-left: auto; }
 .comment p { margin: 4px 0 0; font-size: 14.5px; }
+.comment-img { display: block; max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 8px; object-fit: cover; }
 .kind { font-weight: 900; }
 .kind-push { color: var(--push); } .kind-boo { color: var(--boo); } .kind-arrow { color: var(--arrow); }
 .comment-box { margin-top: 18px; scroll-margin-top: 90px; }
-.comment-form { display: flex; gap: 8px; }
-.comment-form input { flex: 1; min-width: 0; }
+.comment-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.comment-form input[type="text"] { flex: 1; min-width: 180px; }
+.comment-upload-btn { position: relative; cursor: pointer; white-space: nowrap; }
+.comment-upload-btn .comment-file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.comment-file-name { width: 100%; }
 .kind-select { width: 74px; }
 .login-hint { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; }
 

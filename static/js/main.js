@@ -124,9 +124,14 @@
     });
   }
 
-  // 推文字數提示
+  // 推文字數提示與附圖檔名預覽
   const ci = document.querySelector(".comment-form input[name=content]");
   if (ci) ci.addEventListener("input", () => {
     ci.style.borderColor = ci.value.length > 90 ? "var(--boo)" : "";
+  });
+  const cfi = document.querySelector(".comment-file-input");
+  const cfn = document.getElementById("commentFileName");
+  if (cfi && cfn) cfi.addEventListener("change", () => {
+    cfn.textContent = cfi.files?.[0] ? `已選擇圖片：${cfi.files[0].name}` : "";
   });
 })();
