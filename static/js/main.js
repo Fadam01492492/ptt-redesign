@@ -134,4 +134,26 @@
   if (cfi && cfn) cfi.addEventListener("change", () => {
     cfn.textContent = cfi.files?.[0] ? `已選擇圖片：${cfi.files[0].name}` : "";
   });
+
+  // 發表文章：美化版檔案選擇器
+  document.querySelectorAll("[data-file-picker]").forEach((picker) => {
+    const input = picker.querySelector('input[type="file"]');
+    const pathBox = picker.querySelector(".file-picker-path");
+    const clearBtn = picker.querySelector(".file-picker-clear");
+    if (!input || !pathBox) return;
+    const sync = () => {
+      const file = input.files?.[0];
+      if (file) {
+        const kb = Math.max(1, Math.round(file.size / 1024));
+        pathBox.value = `${file.name}（${kb} KB）`;
+        if (clearBtn) clearBtn.hidden = false;
+      } else {
+        pathBox.value = "";
+        if (clearBtn) clearBtn.hidden = true;
+      }
+    };
+    pathBox.addEventListener("click", () => input.click());
+    input.addEventListener("change", sync);
+    if (clearBtn) clearBtn.addEventListener("click", () => { input.value = ""; sync(); });
+  });
 })();
