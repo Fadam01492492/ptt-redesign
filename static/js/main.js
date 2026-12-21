@@ -135,33 +135,50 @@
     cfn.textContent = cfi.files?.[0] ? `已選擇圖片：${cfi.files[0].name}` : "";
   });
 
-  // 發表文章：整合網址與本機檔案選擇／拖曳上傳
+  // 發表／編輯文章：整合網址與本機檔案選擇／拖曳上傳
   document.querySelectorAll("[data-file-picker]").forEach((picker) => {
     const fileInput = picker.querySelector('input[type="file"]');
     const urlInput = picker.querySelector('input[type="url"]');
     const pathBox = picker.querySelector(".file-picker-path");
     const clearBtn = picker.querySelector(".file-picker-clear");
+    const clearFlag = picker.querySelector("[data-clear-flag]");
     if (!fileInput || !pathBox) return;
+
+    const initialName = (picker.dataset.initialFile || "").split("/").pop();
+    const showFile = (label) => {
+      pathBox.value = label;
+      pathBox.hidden = false;
+      if (urlInput) { urlInput.hidden = true; }
+      if (clearBtn) clearBtn.hidden = false;
+    };
+    const showUrl = () => {
+      pathBox.value = "";
+      pathBox.hidden = true;
+      if (urlInput) urlInput.hidden = false;
+      if (clearBtn) clearBtn.hidden = true;
+    };
 
     const sync = () => {
       const file = fileInput.files?.[0];
       if (file) {
         const kb = Math.max(1, Math.round(file.size / 1024));
-        pathBox.value = `${file.name}（${kb} KB）`;
-        pathBox.hidden = false;
-        if (urlInput) { urlInput.value = ""; urlInput.hidden = true; }
-        if (clearBtn) clearBtn.hidden = false;
+        if (clearFlag) clearFlag.value = "";
+        if (urlInput) urlInput.value = "";
+        showFile(`${file.name}（${kb} KB）`);
       } else {
-        pathBox.value = "";
-        pathBox.hidden = true;
-        if (urlInput) urlInput.hidden = false;
-        if (clearBtn) clearBtn.hidden = true;
+        showUrl();
       }
     };
 
+    if (initialName) showFile(`目前已上傳：${initialName}`);
+
     pathBox.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", sync);
-    if (clearBtn) clearBtn.addEventListener("click", () => { fileInput.value = ""; sync(); });
+    if (clearBtn) clearBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      if (clearFlag) clearFlag.value = "1";
+      showUrl();
+    });
 
     ["dragenter", "dragover"].forEach((ev) => picker.addEventListener(ev, (e) => {
       e.preventDefault();

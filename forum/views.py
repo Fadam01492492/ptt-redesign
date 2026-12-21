@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Case, Count, F, IntegerField, Q, Value, When
 from django.http import JsonResponse
@@ -10,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import CommentForm, PostForm, SignUpForm
+from .forms import CommentForm, PostEditForm, PostForm, SignUpForm
 from .models import Board, BrowseHistory, Category, Favorite, Post
 
 HOME = ("首頁", "/")
@@ -203,6 +204,34 @@ def post_create(request):
     else:
         form = PostForm(initial=initial)
     return render(request, "forum/post_form.html", {"form": form, "crumbs": [HOME, ("發表文章", None)]})
+
+
+@login_required
+def post_edit(request, pk):
+    post = get_object_or_404(Post.objects.select_related("board__category", "author"), pk=pk)
+    if post.author != request.user:
+        raise PermissionDenied
+    if request.method == "POST":
+        form = PostEditForm(request.POST, request.FILES, instance=post)
+        if form.is_valid():
+            updated = form.save(commit=False)
+            if request.POST.get("clear_image") == "1" and not request.FILES.get("image"):
+                updated.image = None
+            updated.save()
+            messages.success(request, "文章已更新！")
+            return redirect(updated.get_absolute_url())
+    else:
+        form = PostEditForm(instance=post)
+    crumbs = [
+        HOME,
+        (post.board.category.name, f"/boards/?cat={post.board.category.slug}"),
+        (post.board.name, post.board.get_absolute_url()),
+        (post.title, post.get_absolute_url()),
+        ("編輯文章", None),
+    ]
+    return render(request, "forum/post_form.html", {
+        "form": form, "post": post, "is_edit": True, "crumbs": crumbs,
+    })
 
 
 @login_required

@@ -24,9 +24,14 @@ class PostForm(forms.ModelForm):
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "請輸入標題"}),
             "content": forms.Textarea(attrs={"rows": 10, "placeholder": "內文…貼上圖片網址（.jpg/.png）或 YouTube 連結會自動顯示預覽"}),
-            "image": forms.ClearableFileInput(attrs={"accept": ".jpg,.jpeg,.png,image/jpeg,image/png"}),
+            "image": forms.FileInput(attrs={"accept": ".jpg,.jpeg,.png,image/jpeg,image/png"}),
             "image_url": forms.URLInput(attrs={"placeholder": "https://…（貼上圖片網址，或從右側選擇／拖曳本機檔案）"}),
         }
+
+
+class PostEditForm(PostForm):
+    class Meta(PostForm.Meta):
+        fields = ("title", "content", "image", "image_url")
 
 
 class CommentForm(forms.ModelForm):

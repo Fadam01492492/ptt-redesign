@@ -175,3 +175,47 @@ class ImageUploadTests(TestCase):
                 })
                 self.assertEqual(r.status_code, 200)
                 self.assertFalse(Post.objects.filter(title="假JPG").exists())
+
+
+class PostEditTests(TestCase):
+    FAKE_JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 16
+    FAKE_PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+
+    def setUp(self):
+        self.author = User.objects.create_user("author", "a@example.com", "pw-123456")
+        self.other = User.objects.create_user("other", "o@example.com", "pw-123456")
+        cat = Category.objects.create(name="科技", slug="tech-edit")
+        self.board = Board.objects.create(name="Soft_Job", zh_name="軟體工作", category=cat)
+        self.post = Post.objects.create(board=self.board, author=self.author, title="原標題", content="原內文")
+
+    def test_edit_permission_and_update(self):
+        edit_url = f"/post/{self.post.pk}/edit/"
+        # 未登入導向登入頁
+        self.assertEqual(self.client.get(edit_url).status_code, 302)
+
+        # 非作者回傳 403
+        self.client.login(username="other", password="pw-123456")
+        self.assertEqual(self.client.get(edit_url).status_code, 403)
+        self.assertEqual(self.client.post(edit_url, {"title": "竄改", "content": "竄改"}).status_code, 403)
+
+        # 作者可編輯標題、內文與封面圖片，也可清除已上傳圖片
+        self.client.login(username="author", password="pw-123456")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                jpg = SimpleUploadedFile("cover.jpg", self.FAKE_JPG, content_type="image/jpeg")
+                r = self.client.post(edit_url, {
+                    "title": "新標題", "content": "新內文", "image": jpg, "image_url": "",
+                })
+                self.assertRedirects(r, self.post.get_absolute_url(), fetch_redirect_response=False)
+                self.post.refresh_from_db()
+                self.assertEqual((self.post.title, self.post.content), ("新標題", "新內文"))
+                self.assertTrue(self.post.image.name.endswith(".jpg"))
+
+                # 清除圖片並改填外部網址
+                r = self.client.post(edit_url, {
+                    "title": "新標題2", "content": "新內文2", "clear_image": "1", "image_url": "https://example.com/a.png",
+                })
+                self.assertRedirects(r, self.post.get_absolute_url(), fetch_redirect_response=False)
+                self.post.refresh_from_db()
+                self.assertFalse(bool(self.post.image))
+                self.assertEqual(self.post.image_url, "https://example.com/a.png")

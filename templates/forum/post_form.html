@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}發表文章｜批踢踢 Redesign{% endblock %}
+{% block title %}{% if is_edit %}編輯文章{% else %}發表文章{% endif %}｜批踢踢 Redesign{% endblock %}
 {% block content %}
 <div class="form-page card">
-  <h1>發表文章</h1>
+  <h1>{% if is_edit %}編輯文章{% else %}發表文章{% endif %}</h1>
   <p class="muted small">提示：可從本機上傳圖片（支援 .jpg / .jpeg / .png，上限 5 MB），或在內文貼上圖片網址／YouTube 連結自動顯示預覽。</p>
-  <form method="post" enctype="multipart/form-data" class="stack-form" data-track="post_submit">{% csrf_token %}
+  <form method="post" enctype="multipart/form-data" class="stack-form" data-track="{% if is_edit %}post_edit_submit{% else %}post_submit{% endif %}">{% csrf_token %}
     {% for field in form %}
       {% if field.name == "image" %}
         <div class="field">
           <span>封面圖片（網址或本機上傳）</span>
-          <div class="file-picker" data-file-picker>
+          <div class="file-picker" data-file-picker data-initial-file="{% if is_edit and post.image %}{{ post.image.name }}{% endif %}">
             {{ form.image_url }}
             <input type="text" class="file-picker-path" readonly hidden>
+            <input type="hidden" name="clear_image" value="" data-clear-flag>
             <button type="button" class="btn btn-ghost btn-sm file-picker-clear" hidden>清除</button>
             <label class="btn btn-primary file-picker-btn">
               選擇檔案{{ field }}
@@ -31,8 +32,8 @@
       {% endif %}
     {% endfor %}
     <div class="form-actions">
-      <a href="javascript:history.back()" class="btn btn-ghost">取消</a>
-      <button class="btn btn-primary">送出文章</button>
+      <a href="{% if is_edit %}{{ post.get_absolute_url }}{% else %}javascript:history.back(){% endif %}" class="btn btn-ghost">取消</a>
+      <button class="btn btn-primary">{% if is_edit %}儲存修改{% else %}送出文章{% endif %}</button>
     </div>
   </form>
 </div>

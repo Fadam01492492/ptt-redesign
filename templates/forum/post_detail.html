@@ -23,6 +23,9 @@
         <span class="stat-push">▲ 推 {{ post.push_total }}</span>
         <span class="stat-boo">▼ 噓 {{ post.boo_total }}</span>
         <button class="btn btn-ghost btn-sm" data-copy="{{ request.build_absolute_uri }}" data-track="copy_link" data-track-target="{{ post.pk }}">🔗 複製連結</button>
+        {% if user == post.author %}
+          <a href="{% url 'post_edit' post.pk %}" class="btn btn-ghost btn-sm" data-track="post_edit_click" data-track-target="{{ post.pk }}">✏️ 編輯文章</a>
+        {% endif %}
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'toggle_favorite' post.board.name %}">{% csrf_token %}
             <input type="hidden" name="next" value="{{ request.path }}">
